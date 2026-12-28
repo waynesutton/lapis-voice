@@ -59,7 +59,7 @@ To use it as a Threadbear Print, see [THREADBEAR.md](THREADBEAR.md).
 | OpenAI Live spoken calls | Not tested |
 | Gemini Live 1 | Typed questions and Google Search work |
 | Gemini Live Duplex 1 (beta) | Typed questions only |
-| Fingerprint sensor controls | Automated tests only |
+| Fingerprint sensor controls | Swipes tried on a Lapis and work |
 | Sending a task to Lapis chat | Not tested |
 | Installer downloads and checks | Tested in a clean folder on a Lapis |
 | Installer service start on a fresh device | Not tested |
