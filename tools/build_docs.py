@@ -124,6 +124,7 @@ header svg{width:56px;height:34px;border-radius:6px}header span{color:var(--bran
 h1,h2,h3{color:var(--ink);line-height:1.25;margin:0}h1{font-size:32px;letter-spacing:-.04em}h2{font-size:22px;letter-spacing:-.03em}h3{font-size:17px;margin:26px 0 4px}
 p{margin:12px 0 0}a{color:var(--accent)}a:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .lead{font-size:18px}.meta{color:var(--muted);font-size:14px}
+.demo{display:block;width:100%;aspect-ratio:16/9;margin-top:20px;border-radius:12px;background:var(--soft)}
 .layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:32px;margin-top:28px}
 nav{position:sticky;top:20px;align-self:start}nav strong{display:block;font-size:14px;color:var(--muted);padding:0 12px 8px}
 nav a{display:block;padding:9px 12px;border-radius:9px;color:var(--body);text-decoration:none;font-size:15px}nav a:hover{background:var(--accent-bg);color:var(--accent)}
@@ -142,7 +143,7 @@ figcaption{font-size:14px;line-height:1.4;color:var(--muted);margin-top:8px}figc
 @media (prefers-reduced-motion: reduce){#motion,#motion+label{display:none}}
 @media (max-width:820px){.layout{grid-template-columns:minmax(0,1fr);gap:16px}nav{position:static;display:grid;grid-template-columns:1fr 1fr;gap:4px}nav strong{grid-column:1/-1}article{padding:22px 18px}
 thead{display:none}tr{display:block;padding:10px 0;border-bottom:1px solid var(--line)}td{display:block;padding:1px 0;border:0}td:first-child{font-weight:700;color:var(--ink)}}
-@media print{nav,#motion,#motion+label,.move,.guide{display:none!important}.still{display:inline!important}.layout{display:block}article{padding:0}figure,pre,tr{break-inside:avoid}h2,h3{break-after:avoid}}
+@media print{nav,.demo,#motion,#motion+label,.move,.guide{display:none!important}.still{display:inline!important}.layout{display:block}article{padding:0}figure,pre,tr{break-inside:avoid}h2,h3{break-after:avoid}}
 """
 
 INSTALL = """<section aria-labelledby="install"><h2 id="install">Install</h2>
@@ -174,6 +175,7 @@ def page():
 <article><h1>Lapis Voice</h1>
 <p class="lead">A talking face for your Lapis. Say “Hey Lapis,” tap Talk now or type a question. It answers through ElevenLabs, OpenAI Live or Google Gemini with an animated face, and you manage it from a private page on your Lapis.</p>
 <p class="meta">Preview. Unofficial project, not affiliated with Pamir, ElevenLabs, OpenAI, Google or Exa.</p>
+<video class="demo" controls playsinline preload="metadata" poster="og.png" src="demo.mp4" aria-label="Lapis Voice demo, 25 seconds with sound"><a href="demo.mp4">Watch the demo</a></video>
 {INSTALL}{article}</article></div></main>"""
     # Threadbear adds a <base target="_blank">, so links within the page must name their own target.
     body = re.sub(r'<a ((?:class="\w+" )?)href="#', r'<a \1target="_self" href="#', body)

@@ -4,9 +4,9 @@
 
 A talking face for your Lapis. Say "Hey Lapis," tap **Talk now** or type a question. It answers through ElevenLabs, OpenAI Live or Google Gemini with an animated face, and you manage it from a private page on your Lapis.
 
-**[Read the setup guide](https://waynesutton.github.io/lapis-voice/)** or **[watch the demo with sound](https://waynesutton.github.io/lapis-voice/demo.mp4)** (19 seconds).
+**[Read the setup guide](https://waynesutton.github.io/lapis-voice/)** or **[watch the demo with sound](https://waynesutton.github.io/lapis-voice/demo.mp4)** (25 seconds).
 
-<p align="center"><a href="https://waynesutton.github.io/lapis-voice/demo.mp4"><img src="docs/demo.gif" width="720" alt="Demo of Lapis Voice: the face on a Lapis changes expression, then says hello with Gemini Live, OpenAI Live and ElevenLabs"></a></p>
+<p align="center"><a href="https://waynesutton.github.io/lapis-voice/demo.mp4"><img src="docs/demo.gif" width="720" alt="Demo of Lapis Voice: the face on a Lapis changes expression, then swipes on the fingerprint sensor turn on Hey Lapis and switch between Gemini Live, OpenAI Live and ElevenLabs"></a></p>
 
 **Preview.** Unofficial project, not affiliated with Pamir, ElevenLabs, OpenAI, Google or Exa.
 
