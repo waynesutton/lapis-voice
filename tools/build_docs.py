@@ -169,7 +169,7 @@ def page():
     links = re.findall(r'<a href="(#[\w-]+)">([^<]+)</a>', re.search(r'<nav class="doc-index".*?</nav>', guide, re.S)[0])
     nav = ''.join(f'<a href="{h}">{t}</a>' for h, t in [('#install', 'Install'), *links])
     css = re.sub(r'@([\w-]+)@', lambda m: base64.b64encode((ROOT / f'static/fonts/{m[1]}.woff2').read_bytes()).decode(), CSS)
-    body = f"""<main id="top"><header>{svg(face('warm', False), 'Lapis Voice')}<div>Lapis <span>Voice</span></div><a class="repo" href="https://github.com/waynesutton/lapis-voice">View on GitHub</a></header>
+    body = f"""<main id="top"><header>{svg(face('warm', False), 'Lapis Voice')}<div>Lapis <span>Voice</span></div><a class="repo" href="https://github.com/waynesutton/lapis-voice">GitHub</a></header>
 <div class="layout"><nav aria-label="Contents"><strong>Contents</strong>{nav}</nav>
 <article><h1>Lapis Voice</h1>
 <p class="lead">A talking face for your Lapis. Say “Hey Lapis,” tap Talk now or type a question. It answers through ElevenLabs, OpenAI Live or Google Gemini with an animated face, and you manage it from a private page on your Lapis.</p>
