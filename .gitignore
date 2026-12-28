@@ -1,0 +1,21 @@
+# Downloaded by install.py, never part of the repository.
+runtime/
+
+# Private data that must not be published. The app keeps it in ~/.config/lapis-face.
+.config/
+*.cred
+.env*
+*.pem
+*.key
+setup-code*
+voice.json
+openai.json
+voice-request.json
+voice-tasks.json
+*.log
+*.wav
+*.mp3
+
+__pycache__/
+*.pyc
+.DS_Store

@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="referrer" content="same-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+  <title>Lapis Voice</title>
+  <link rel="icon" href="data:,">
+  <script src="/control.js"></script>
+  <script src="/faces.js"></script>
+  <script src="/app.js"></script>
+  <link rel="stylesheet" href="/control.css">
+  <link rel="stylesheet" href="/app.css">
+  <link rel="stylesheet" href="/faces.css">
+</head>
+<body class="voice-app">
+<main>
+  <header class="spread">
+    <div class="wordmark">
+      <svg width="50" height="34" viewBox="0 0 100 68" fill="currentColor" aria-hidden="true">
+        <rect width="100" height="68" rx="14"/>
+        <g fill="var(--on-key)"><rect x="17" y="17" width="21" height="9" rx="1"/><rect x="62" y="17" width="21" height="9" rx="1"/></g>
+        <path d="M34 42 Q50 55 66 42" stroke="var(--on-key)" stroke-width="4" stroke-linecap="round" fill="none"/>
+      </svg>
+      <div>Lapis <span>Voice</span></div>
+    </div>
+    <a href="/guide" class="guide"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2.2c-1.2.9-2 1.1-2 2.8M12 17v.1"/></svg>Guide</a>
+  </header>
+  <noscript>Turn on JavaScript to manage voice.</noscript>
+  <div id="loading" class="panel" role="status">Checking voice…<div class="bone"></div><div class="bone"></div></div>
+  <div id="offline" class="alert" role="alert" hidden><span></span><button id="retry">Try again</button></div>
+  <form id="login" class="panel stack" method="post" autocomplete="off" hidden>
+    <h1>Connect to Lapis</h1>
+    <div><label for="code">8-digit setup code</label><input id="code" type="password" maxlength="8" inputmode="numeric" pattern="[0-9]{8}" autocomplete="one-time-code" required aria-describedby="login-error">
+    <p id="login-error" class="problem" role="alert"></p></div>
+    <button class="primary">Sign in</button>
+    <details><summary>Need a new code?</summary><p>In a private Lapis Terminal, run <code>python3 ~/.local/bin/lapis-voice-code show</code> to see your code. Use <code>reset</code> instead of <code>show</code> to replace it. See the <a href="/guide">setup guide</a> for details.</p></details>
+  </form>
+  <div id="app" class="doc-layout" hidden>
+    <nav id="pages" aria-label="Voice controls">
+      <div class="nav-group"><a class="nav-top" href="#voice">Voice</a>
+        <div class="nav-sub"><a href="#voice/talk" data-title="Talk">Talk</a><a href="#voice/ask" data-title="Type to ask">Type to ask</a><a href="#voice/calls" data-title="Quiet calls">Quiet calls</a><a href="#voice/light" data-title="Response light">Light</a><a href="#voice/faces" data-title="Face expressions">Faces</a></div></div>
+      <div class="nav-group"><a class="nav-top" href="#setup">Setup</a>
+        <div class="nav-sub"><a href="#setup/provider" data-title="Voice provider">Provider</a><a href="#setup/connectors" data-title="Connectors">Connectors</a><a href="#setup/security" data-title="Security">Security</a><a href="#setup/code" data-title="Setup code">Setup code</a></div></div>
+      <div class="nav-group"><a class="nav-top" href="#memory" data-title="Memory">Memory</a></div>
+      <div class="nav-group"><a class="nav-top" href="#tasks" data-title="Tasks">Tasks</a></div>
+    </nav>
+    <div id="content" class="stack">
+    <div id="control" hidden><div id="control-status" role="status"></div><button type="button" id="takeover">Take control</button></div>
+    <div id="callbar" hidden><span id="callbar-text" role="status"></span><button type="button" id="callbar-stop">Stop</button></div>
+    <div class="spread" id="page-title"><h1 id="title" tabindex="-1">Voice</h1><span class="badge" data-for="voice/light" id="light-state"></span><span class="badge" data-for="voice/calls" id="quiet-state"></span><span class="badge" data-for="setup/connectors" id="service-count">Off</span><span class="badge" data-for="setup/security" id="security-state"></span><button id="refresh" class="quiet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0-1 6M20 4v6h-6"/></svg><span>Refresh</span></button></div>
+    <section data-page="voice/talk">
+      <div class="panel stack">
+        <div><div class="spread"><h2 id="state"></h2><span class="badge" id="phase"></span></div><p id="status" class="meta"></p><p id="error" class="problem"></p></div>
+        <button id="configure" class="primary" hidden>Set up voice</button>
+        <button id="change-provider" type="button"><span>Voice provider<strong id="provider-name"></strong></span><span class="change">Change →</span></button>
+        <div class="row" id="controls">
+          <button class="primary" id="talk"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M9 22h6"/></svg>Talk now</button>
+          <button id="stop" class="primary" hidden>End call</button>
+          <button id="wake">Pause</button>
+        </div>
+        <div class="meta" id="cloud"></div>
+        <details><summary>How do I talk to Lapis?</summary><p>Keep Lapis Voice on the device screen. With wake listening on, say “Hey Lapis” and wait for the greeting. Say “bye” to end your turn. Pause turns off “Hey Lapis” on the device until you tap Resume wake, even after a restart. Talk now still works while paused. End call keeps the wake setting. Lapis waits up to 110 seconds for a reply and ends each call after five minutes.</p></details>
+      </div>
+    </section>
+    <section class="panel" data-page="voice/calls" hidden>
+          <form id="quiet-form" method="post" class="stack">
+            <div><label for="quiet-seconds">End after silence</label><select id="quiet-seconds"><option value="20">20 seconds · Fewer check-ins</option><option value="45">45 seconds · More time to answer</option></select></div>
+            <p class="meta">Starts after playback finishes. The shorter wait ends the call before a typical 30-second ElevenLabs check-in. It doesn’t shorten replies. For no unexpected wake-ups, use Pause and Talk now.</p>
+            <button>Save call settings</button>
+          </form>
+    </section>
+    <section class="panel" data-page="voice/ask" hidden>
+      <form id="agent-test" class="stack" method="post" autocomplete="off">
+        <p class="meta" id="ask-setup" hidden>Connect a provider in <a href="#setup/provider">Setup</a> first.</p>
+        <div><label for="test-question">Your question</label><textarea id="test-question" rows="3" maxlength="300" required placeholder="What’s today’s top technology story?"></textarea></div>
+        <div><label for="test-provider">Answer with</label><select id="test-provider"><option value="elevenlabs">ElevenLabs</option><option value="openai">OpenAI Live</option><option value="gemini">Gemini Live 1</option><option value="duplex">Gemini Live Duplex 1</option></select></div>
+        <div><label class="check"><input type="checkbox" id="test-speak" checked>Play the answer on Lapis</label><p class="meta" id="speak-help"></p></div>
+        <div class="row ask-row"><button class="primary" id="test-ask">Ask</button><button type="button" class="stop-answer" id="test-stop" hidden>Stop</button></div>
+        <p class="meta" id="test-memory"></p>
+        <p class="meta" id="test-cost"></p>
+      </form>
+      <p class="problem" id="test-error" role="alert"></p>
+      <p class="meta" id="test-note" role="status"></p>
+      <div id="test-result" role="status" hidden><p class="meta" id="test-asked"></p><blockquote id="test-reply"></blockquote><p id="test-used"></p></div>
+    </section>
+      <section class="panel" data-page="voice/light" id="light-settings" hidden>
+        <form id="light" class="stack" method="post">
+          <p class="meta">Use the light strip on Lapis while it speaks. Off hides color and brightness and leaves the strip to the system.</p>
+          <aside class="notice light-note"><strong>Stealth turns off app lights.</strong> It’s a device privacy setting. You can still save an effect, but it won’t appear until Stealth is off and Lapis Voice is in front. System alerts can also take priority.</aside>
+          <div><label for="light-mode">Effect</label>
+            <select id="light-mode"><option value="off">Off</option><option value="speech">Follow speech</option><option value="breathe">Breathe</option><option value="steady">Steady</option></select>
+            <p class="meta" id="light-explain"></p>
+          </div>
+          <div id="light-options" class="stack" hidden>
+            <div><label for="light-color">Color</label><select id="light-color"><option value="amber">Amber</option><option value="blue">Blue</option><option value="mint">Mint</option><option value="violet">Violet</option><option value="white">Warm white</option></select></div>
+            <div><label for="light-level" class="spread">Brightness <output for="light-level" id="light-percent">30%</output></label>
+            <input type="range" id="light-level" min="10" max="100" value="30" step="10"></div>
+            <div><button type="button" id="preview-light">Preview on device</button>
+              <p class="meta" id="light-help">Try it for three seconds without a call or saving changes.</p></div>
+          </div>
+          <p class="meta" id="light-result" role="status"></p>
+          <p class="problem meta" id="light-error" role="status"></p>
+          <button id="save-light" type="submit">Save light settings</button>
+        </form>
+      </section>
+      <section class="panel" data-page="voice/faces" hidden>
+        <p id="preview-note" class="meta"><strong>Preview on device.</strong> These samples show the original face. Tap one to play it on the physical Lapis screen while Lapis Voice is in front and no call is active. Sleep doesn’t mute the microphone.</p>
+        <div id="looks" role="group" aria-label="Face expressions" aria-describedby="preview-note"></div>
+      </section>
+      <section class="panel" data-page="setup/security" id="security" hidden>
+        <ul class="security-list">
+          <li><strong>Credentials</strong><span id="vault-status"></span></li>
+          <li><strong>Lapis Sync</strong><span id="sync-status"></span></li>
+          <li><strong>Browser control</strong><span id="browser-status"></span></li>
+          <li><strong>Daily call limit</strong><span>Off · 5 minutes per call</span></li>
+        </ul>
+        <p class="meta">The Linux host key is stored separately. Software running as the same Lapis user can still decrypt credentials.</p>
+        <div class="key-info stack" id="elevenlabs-security" hidden>
+          <div><strong>ElevenLabs</strong><div class="meta" id="elevenlabs-updated"></div><div class="meta" id="elevenlabs-tested"></div></div>
+          <div class="row"><button type="button" id="elevenlabs-test">Test connection</button><button type="button" id="elevenlabs-replace">Replace key</button></div>
+          <form class="stack" id="elevenlabs-change" method="post" hidden autocomplete="off">
+            <div><label for="elevenlabs-candidate">New ElevenLabs key</label><input id="elevenlabs-candidate" type="password" required maxlength="512" autocomplete="off" spellcheck="false"></div>
+            <p class="meta">Keeps your existing agent, voice and tools. The saved key stays in place if the check fails.</p>
+            <button class="primary">Test and replace</button>
+          </form>
+        </div>
+        <div class="key-info stack" id="openai-security" hidden>
+          <div><strong>OpenAI</strong><div class="meta" id="openai-updated"></div><div class="meta" id="openai-tested"></div></div>
+          <div class="row"><button type="button" id="openai-test">Test connection</button><button type="button" id="openai-replace">Replace key</button></div>
+          <form class="stack" id="openai-change" method="post" hidden autocomplete="off">
+            <div><label for="openai-candidate">New OpenAI key</label><input id="openai-candidate" type="password" required maxlength="512" autocomplete="off" spellcheck="false"></div>
+            <p class="meta">Keeps your voice and tool settings. The saved key stays in place if the check fails.</p>
+            <button class="primary">Test and replace</button>
+          </form>
+        </div>
+        <div class="key-info stack" id="gemini-security" hidden>
+          <div><strong>Google Gemini</strong><div class="meta" id="gemini-updated"></div><div class="meta" id="gemini-tested"></div></div>
+          <div class="row"><button type="button" id="gemini-test">Test connection</button><button type="button" id="gemini-replace">Replace key</button></div>
+          <form class="stack" id="gemini-change" method="post" hidden autocomplete="off">
+            <div><label for="gemini-candidate">New Gemini key</label><input id="gemini-candidate" type="password" required maxlength="512" autocomplete="off" spellcheck="false"></div>
+            <p class="meta">Used for both Gemini models. Keeps your voice and tool settings. The saved key stays in place if the check fails.</p>
+            <button class="primary">Test and replace</button>
+          </form>
+        </div>
+        <p class="meta">Tests check agent or model read access. OpenAI also checks the Live connection. No test starts a call or verifies billing, audio or tool permissions.</p>
+        <div class="notice"><strong>Permissions &amp; spending</strong>
+          <p>Provider limits aren’t visible here. Use dedicated keys and set limits in each dashboard.</p>
+          <p><strong>ElevenLabs:</strong> Restrict the key to Agents. Start with read access for an existing agent. Enable write only for creation or changes. Set a monthly credit quota.</p>
+          <a class="guide" href="https://elevenlabs.io/app/developers/api-keys" target="_blank" rel="noopener noreferrer">Manage ElevenLabs keys ↗</a>
+          <p><strong>OpenAI:</strong> Use a restricted project key for Live and model read access. Allow Responses only for optional tools. Choose a hard spend limit, not just an alert. Enforcement can lag.</p>
+          <a class="guide" href="https://platform.openai.com/settings/organization/projects" target="_blank" rel="noopener noreferrer">Manage OpenAI projects ↗</a>
+          <p><strong>Gemini:</strong> Use a key from its own Google project. Set a budget in Google’s billing settings and check whether it only alerts you.</p>
+          <a class="guide" href="https://aistudio.google.com/api-keys" target="_blank" rel="noopener noreferrer">Manage Gemini keys ↗</a>
+        </div>
+        <a class="guide" href="/guide#security">Security and recovery guide</a>
+      </section>
+      <section class="panel stack" data-page="setup/provider" id="provider-panel" hidden>
+        <div><label for="call-provider">Use for calls</label><select id="call-provider"><option value="elevenlabs">ElevenLabs</option><option value="openai">OpenAI Live</option><option value="gemini">Gemini Live 1</option><option value="duplex">Gemini Live Duplex 1 · Beta</option></select></div>
+        <div class="meta" id="call-features"></div>
+        <button id="apply-provider" type="button">Use for calls</button>
+        <div class="meta">Save any of the accounts below. Only one provider receives call audio. Switching pauses wake listening. No automatic fallback or sharing between providers.</div>
+        <a class="guide" id="which-service" href="/guide#choose">Which one should I choose? →</a>
+        <details id="elevenlabs-settings">
+          <summary>ElevenLabs <span id="elevenlabs-label" class="meta"></span></summary>
+          <div class="row" id="elevenlabs-options"><button id="elevenlabs-use">Use ElevenLabs</button><button class="danger" id="elevenlabs-forget">Remove key</button></div>
+          <div id="search-status" class="notice">
+            <strong>Web search with Exa</strong><p id="exa-state"></p>
+            <button type="button" id="check-tools">Check agent tools</button>
+            <div><a class="guide" href="/guide#tools">Set up Exa →</a></div>
+          </div>
+          <div id="tuning" class="notice">
+            <strong>Long replies</strong><p>For a dedicated agent only. Turn off the cloud silence limit so Lapis can manage call timeouts. This affects every use of the agent.</p>
+            <button id="tune">Adjust silence limit</button>
+          </div>
+          <form class="stack" id="eleven" method="post" autocomplete="off">
+            <p class="meta" id="eleven-saved" hidden>Change only what you need. Blank fields keep what’s saved.</p>
+            <div><label for="agent">Agent ID</label><input id="agent" autocapitalize="none" spellcheck="false" maxlength="120"><p class="meta" id="agent-help"></p></div>
+            <label class="check" id="new-agent-row" hidden><input type="checkbox" id="new-agent">Create a new agent instead</label>
+            <div><label for="voice-id">Voice ID (optional)</label><input id="voice-id" autocapitalize="none" spellcheck="false" maxlength="100"><p class="meta" id="voice-help"></p>
+              <div class="sample" id="elevenlabs-sample"><div class="row"><button type="button" id="elevenlabs-play">Play current voice</button><button type="button" class="stop-answer" id="elevenlabs-stop" hidden>Stop</button></div><p class="meta" id="elevenlabs-sample-note" role="status"></p></div>
+              <a class="guide" href="/guide#voices">How to change the voice →</a></div>
+            <div><label for="eleven-key">ElevenLabs API key</label><input id="eleven-key" type="password" autocomplete="off" spellcheck="false" maxlength="512"><p id="eleven-hint" class="meta">Leave blank to keep the saved key.</p><p class="meta">Needs Agents read access. Changing a voice or creating an agent also needs write access.</p>
+              <a class="guide" href="https://elevenlabs.io/app/developers/api-keys" target="_blank" rel="noopener noreferrer">Get an ElevenLabs API key <span aria-hidden="true">↗</span></a></div>
+            <button>Save ElevenLabs</button>
+          </form>
+        </details>
+        <details id="openai-settings">
+          <summary>OpenAI Live <span class="meta">Preview</span> <span id="openai-label" class="meta"></span></summary>
+          <div class="row" id="openai-options"><button id="openai-use">Use OpenAI</button><button class="danger" id="openai-forget">Remove key</button></div>
+          <form class="stack" id="openai" method="post" autocomplete="off">
+            <div><label for="openai-key">OpenAI API key</label><input id="openai-key" type="password" autocomplete="off" spellcheck="false" maxlength="512"><p id="key-hint" class="meta">Leave blank to keep the saved key. New keys require model read access for testing.</p>
+              <a class="guide" href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer">Get an OpenAI API key <span aria-hidden="true">↗</span></a>
+            </div>
+            <div><label for="selection">Voice</label><select id="selection" required></select>
+              <div class="sample" id="openai-sample"><div class="row"><button type="button" id="openai-play">Play current voice</button><button type="button" class="stop-answer" id="openai-stop" hidden>Stop</button></div><p class="meta" id="openai-sample-note" role="status"></p></div>
+              <a class="guide" href="https://developers.openai.com/api/docs/guides/live#gpt-live-playground" target="_blank" rel="noopener noreferrer">Try voices in the OpenAI Live playground ↗</a>
+              <div class="meta">Opens OpenAI, not a Lapis call. Sign-in or usage charges may apply. <a href="https://developers.openai.com/api/docs/guides/live-conversations#voice-options" target="_blank" rel="noopener noreferrer">Voice and accent list ↗</a></div>
+              <a class="guide" href="/guide#voices">How to change the voice →</a>
+            </div>
+            <label class="check"><input type="checkbox" id="search">Allow web search</label>
+            <div class="meta">Search can send queries to the web and costs extra. This applies only to OpenAI.</div>
+            <label class="check"><input type="checkbox" id="live-drafts">Allow spoken task drafts</label>
+            <div class="meta">Uses the OpenAI backend and may cost extra. Drafts stay on Lapis until reviewed. They never run on their own.</div>
+            <button>Save OpenAI</button>
+          </form>
+        </details>
+        <details id="gemini-settings">
+          <summary>Google Gemini <span id="gemini-label" class="meta"></span></summary>
+          <div class="row" id="gemini-options"><button id="gemini-use">Use Live 1</button><button id="duplex-use">Use Duplex 1 (beta)</button><button class="danger" id="gemini-forget">Remove key</button></div>
+          <div class="notice"><strong>One key, two models</strong>
+            <p><strong>Live 1 · Recommended.</strong> Takes turns, like a normal assistant. Google’s stable model.</p>
+            <p><strong>Duplex 1 · Beta.</strong> Listens while it talks, so you can talk over it. It costs more and works best in English. It may also hear its own voice from the speaker.</p>
+            <a class="guide" href="/guide#gemini">Compare Live 1 and Duplex 1 →</a></div>
+          <form class="stack" id="gemini" method="post" autocomplete="off">
+            <div><label for="gemini-key">Gemini API key</label><input id="gemini-key" type="password" autocomplete="off" spellcheck="false" maxlength="512"><p id="gemini-hint" class="meta">Leave blank to keep the saved key.</p>
+              <a class="guide" href="https://aistudio.google.com/api-keys" target="_blank" rel="noopener noreferrer">Get a Gemini API key <span aria-hidden="true">↗</span></a>
+              <p class="meta">On Google’s free tier, Google can use what you say to improve its products. Turn on billing in Google AI Studio for private use.</p></div>
+            <div><label for="gemini-voice">Voice</label><select id="gemini-voice" required></select>
+              <div class="sample" id="gemini-sample"><div class="row"><button type="button" id="gemini-play">Play current voice</button><button type="button" class="stop-answer" id="gemini-stop" hidden>Stop</button></div><p class="meta" id="gemini-sample-note" role="status"></p></div></div>
+            <div id="more-voices"><label for="gemini-other">Another Google voice (optional)</label>
+              <div class="row"><input id="gemini-other" autocomplete="off" spellcheck="false" maxlength="64" placeholder="Name or voice ID"><button type="button" id="gemini-add">Add voice</button></div>
+              <p class="meta">Google has many more voices. Find one you like in Google AI Studio, then type its name here.</p>
+              <a class="guide" href="https://aistudio.google.com/generate-speech" target="_blank" rel="noopener noreferrer">Listen in Google AI Studio ↗</a> <a class="guide" href="/guide#voices">How to change the voice →</a></div>
+            <label class="check"><input type="checkbox" id="gemini-search">Allow Google Search</label>
+            <div class="meta">Search terms go to Google and may cost extra. You don’t need Exa for Gemini.</div>
+            <label class="check"><input type="checkbox" id="gemini-drafts">Allow spoken task drafts</label>
+            <div class="meta">Drafts stay on Lapis until reviewed. They never run on their own.</div>
+            <button>Save Gemini</button>
+          </form>
+        </details>
+      </section>
+      <section class="panel" data-page="setup/connectors" id="service-panel" hidden>
+        <form id="service-form" class="stack" method="post">
+          <p>Choose which service names Voice can mention when planning tasks. Nothing is selected by default.</p>
+          <div class="notice">Only selected names go to your voice provider on future calls. Voice cannot read accounts or run tasks. Review requests in Lapis chat.</div>
+          <div id="service-options" role="group" aria-label="Services for Voice"></div>
+          <div class="meta" id="service-check" role="status"></div>
+          <p class="meta">Manage accounts in Lapis → Settings → Connectors. Refresh checks Google and GitHub. Ask Lapis chat to verify Notion. Status expires after 24 hours.</p>
+          <div class="row"><button type="button" id="check-services">Refresh connections</button><button type="button" id="clear-services">Turn off all</button></div>
+          <button type="submit" id="save-services">Save selection</button>
+        </form>
+      </section>
+      <section class="panel" data-page="setup/code" hidden>
+        <form class="stack" id="rotate" method="post" autocomplete="off">
+          <div><label for="current">Current 8-digit code</label><input id="current" type="password" maxlength="8" inputmode="numeric" pattern="[0-9]{8}" autocomplete="off" required></div>
+          <div class="meta">Changing the code signs other sessions out. The new code appears once.</div>
+          <button>Change setup code</button>
+        </form>
+      </section>
+    <section data-page="memory" hidden>
+      <form id="memory" class="panel stack" method="post" autocomplete="off">
+        <div><p class="meta">Tell Lapis what to remember, such as your name or how you like answers. Leave out passwords and keys.</p></div>
+        <div><label for="notes">Private notes (Markdown)</label><textarea id="notes" maxlength="2000" rows="7" placeholder="Use short answers." spellcheck="false"></textarea><div class="meta count" id="notes-count"></div></div>
+        <label class="check"><input type="checkbox" id="share">Let Lapis use these notes</label>
+        <div class="meta" id="share-help"></div>
+
+        <button class="primary">Save memory</button>
+      </form>
+    </section>
+    <section data-page="tasks" hidden>
+      <div class="panel stack">
+        <div><p class="meta">Ask Lapis to do something later. Say “save a task” during a call, or write one here. Lapis can’t tell who is speaking, so check that a task is yours before you send it. Nothing runs until you confirm in Lapis chat.</p></div>
+        <div id="task-services" class="meta" hidden></div>
+        <div class="meta" id="bridge"></div>
+        <ul id="task-list" class="tasks" aria-label="Open tasks"></ul>
+        <details id="compose"><summary>Write a task</summary>
+          <form class="stack" id="task" method="post" autocomplete="off">
+            <div><label for="request">Task</label><textarea id="request" rows="4" maxlength="1500" required></textarea><div id="request-count" class="meta count"></div></div>
+            <button class="primary">Save task</button>
+          </form>
+        </details>
+        <details id="done-tasks" hidden><summary>Completed <span class="meta" id="done-count"></span></summary>
+          <ul id="done-list" class="tasks" aria-label="Completed tasks"></ul>
+          <button type="button" id="clear-done" class="danger">Delete completed</button>
+        </details>
+      </div>
+      <template id="task-row"><li>
+        <label class="tick"><input type="checkbox"></label>
+        <div class="task-body"><div class="task-text"></div><div class="meta"></div>
+          <div class="row"><button type="button" class="task-send">Send for review</button><button type="button" class="danger task-delete">Delete</button></div></div>
+        <button type="button" class="copy" title="Copy"><svg class="i-copy" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4V4h11v1"/></svg><svg class="i-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+      </li></template>
+    </section>
+    <div class="spread meta"><a href="/guide">Voice guide</a><button class="quiet" id="logout">Sign out</button></div>
+    </div>
+  </div>
+  <div class="seg theme" role="group" aria-label="Theme"><button data-theme-choice="system">System</button><button data-theme-choice="light">Light</button><button data-theme-choice="dark">Dark</button></div>
+</main>
+<div id="feedback" role="status" hidden></div>
+<dialog id="confirm" aria-labelledby="confirm-title">
+  <h2 id="confirm-title"></h2><p id="confirm-text"></p>
+  <div class="row end"><button id="cancel" autofocus>Cancel</button><button id="accept"></button></div>
+</dialog>
+<dialog id="reveal" aria-labelledby="new-title">
+  <h2 id="new-title">Your new setup code</h2><p>Save this somewhere private. It won’t appear again.</p><p id="new-code"></p><button class="primary" id="done">Done</button>
+</dialog>
+</body>
+</html>

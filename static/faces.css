@@ -1,0 +1,33 @@
+.voice-faces {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(112px, 100%), 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+.voice-faces .voice-face {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.voice-faces button.voice-face { position: relative; padding: 6px; }
+.voice-faces .voice-face .wait-dots {
+  position: absolute;
+  top: 14px;
+  right: 12px;
+  color: #fff;
+}
+.voice-faces button.voice-face:hover:not(:disabled) { border-color: var(--accent); }
+.voice-faces canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 5 / 3;
+  border-radius: 8px;
+  background: #000;
+}
