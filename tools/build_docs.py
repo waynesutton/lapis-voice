@@ -120,6 +120,7 @@ body{margin:0;color:var(--body);font:16px/1.6 "DM Sans",system-ui,sans-serif;ove
 main{max-width:1024px;margin:auto;padding:28px 20px 48px}
 header{display:flex;align-items:center;gap:12px;padding-bottom:20px;border-bottom:1px solid var(--line);font:400 32px/1 VT323,monospace;color:var(--ink)}
 header svg{width:56px;height:34px;border-radius:6px}header span{color:var(--brand)}
+.repo{margin-inline-start:auto;font:700 15px/1.4 "DM Sans",system-ui,sans-serif}
 h1,h2,h3{color:var(--ink);line-height:1.25;margin:0}h1{font-size:32px;letter-spacing:-.04em}h2{font-size:22px;letter-spacing:-.03em}h3{font-size:17px;margin:26px 0 4px}
 p{margin:12px 0 0}a{color:var(--accent)}a:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .lead{font-size:18px}.meta{color:var(--muted);font-size:14px}
@@ -145,7 +146,7 @@ thead{display:none}tr{display:block;padding:10px 0;border-bottom:1px solid var(-
 """
 
 INSTALL = """<section aria-labelledby="install"><h2 id="install">Install</h2>
-<p>You need a Lapis with CPython 3.13, and an ElevenLabs, OpenAI or Gemini API key. Run these commands in a Lapis terminal, from the unpacked project folder. Keep the folder where it is afterwards, because the app runs from there.</p>
+<p>You need a Lapis with CPython 3.13, and an ElevenLabs, OpenAI or Gemini API key. Run these commands in a Lapis terminal, from the unpacked project folder. Get it from <a href="https://github.com/waynesutton/lapis-voice">the GitHub repository</a>. Keep the folder where it is afterwards, because the app runs from there.</p>
 <ol><li>Download the checked dependencies and start the app. The download is about 45 MB. It needs no root access.
 <pre><code>/usr/bin/python3 install.py --service</code></pre></li>
 <li>Get your setup code in a private terminal. The first run creates it.
@@ -168,7 +169,7 @@ def page():
     links = re.findall(r'<a href="(#[\w-]+)">([^<]+)</a>', re.search(r'<nav class="doc-index".*?</nav>', guide, re.S)[0])
     nav = ''.join(f'<a href="{h}">{t}</a>' for h, t in [('#install', 'Install'), *links])
     css = re.sub(r'@([\w-]+)@', lambda m: base64.b64encode((ROOT / f'static/fonts/{m[1]}.woff2').read_bytes()).decode(), CSS)
-    body = f"""<main id="top"><header>{svg(face('warm', False), 'Lapis Voice')}<div>Lapis <span>Voice</span></div></header>
+    body = f"""<main id="top"><header>{svg(face('warm', False), 'Lapis Voice')}<div>Lapis <span>Voice</span></div><a class="repo" href="https://github.com/waynesutton/lapis-voice">View on GitHub</a></header>
 <div class="layout"><nav aria-label="Contents"><strong>Contents</strong>{nav}</nav>
 <article><h1>Lapis Voice</h1>
 <p class="lead">A talking face for your Lapis. Say “Hey Lapis,” tap Talk now or type a question. It answers through ElevenLabs, OpenAI Live or Google Gemini with an animated face, and you manage it from a private page on your Lapis.</p>
