@@ -4,6 +4,10 @@
 
 A talking face for your Lapis. Say "Hey Lapis," tap **Talk now** or type a question. It answers through ElevenLabs, OpenAI Live or Google Gemini with an animated face, and you manage it from a private page on your Lapis.
 
+**[Read the setup guide](https://waynesutton.github.io/lapis-voice/)** or **[watch the demo with sound](https://waynesutton.github.io/lapis-voice/demo.mp4)** (19 seconds).
+
+<p align="center"><a href="https://waynesutton.github.io/lapis-voice/demo.mp4"><img src="docs/demo.gif" width="720" alt="Demo of Lapis Voice: the face on a Lapis changes expression, then says hello with Gemini Live, OpenAI Live and ElevenLabs"></a></p>
+
 **Preview.** Unofficial project, not affiliated with Pamir, ElevenLabs, OpenAI, Google or Exa.
 
 - **Talk or type.** Wake phrase detection runs on the device. Typed answers can play through the speaker.
@@ -39,7 +43,9 @@ To remove it, run `/usr/bin/python3 install.py --uninstall`. Your settings stay 
 
 ## Guide
 
-The full guide is [VOICE_GUIDE.md](VOICE_GUIDE.md), or the web version in [docs/index.html](docs/index.html). To publish the web version with GitHub Pages, open the repository's **Settings → Pages**, choose **Deploy from a branch**, then `main` and `/docs`.
+Read the full guide on the web at [waynesutton.github.io/lapis-voice](https://waynesutton.github.io/lapis-voice/), or in this repository as [VOICE_GUIDE.md](VOICE_GUIDE.md).
+
+The web version is served by GitHub Pages from `docs/` on `main`. To publish your own fork's copy, open **Settings → Pages**, choose **Deploy from a branch**, then `main` and `/docs`.
 
 To use it as a Threadbear Print, see [THREADBEAR.md](THREADBEAR.md).
 
