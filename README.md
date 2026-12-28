@@ -13,6 +13,7 @@ A talking face for your Lapis. Say "Hey Lapis," tap **Talk now** or type a quest
 - **Talk or type.** Wake phrase detection runs on the device. Typed answers can play through the speaker.
 - **14 faces**, all drawn from code. No image files on the device.
 - **Your choice of provider.** Use your own ElevenLabs, OpenAI or Gemini key. Gemini has two models: Live 1 is recommended. Duplex 1 is a beta option that listens while it talks. Keys are encrypted on the Lapis. Not sure which? See [Which one should I choose?](VOICE_GUIDE.md#which-one-should-i-choose)
+- **Switch on the device.** Swipe the fingerprint sensor to pick a provider or turn "Hey Lapis" on or off, then press to confirm. See [Switch on the device](VOICE_GUIDE.md#switch-on-the-device).
 - **Change the voice** in the app, or ask Lapis with the [prompt in the guide](VOICE_GUIDE.md#change-the-voice).
 - **Web search** through Exa with ElevenLabs, or built in with OpenAI Live and Gemini.
 - **Notes and tasks** stay on the device until you share or send them.
@@ -58,6 +59,7 @@ To use it as a Threadbear Print, see [THREADBEAR.md](THREADBEAR.md).
 | OpenAI Live spoken calls | Not tested |
 | Gemini Live 1 | Typed questions and Google Search work |
 | Gemini Live Duplex 1 (beta) | Typed questions only |
+| Fingerprint sensor controls | Automated tests only |
 | Sending a task to Lapis chat | Not tested |
 | Installer downloads and checks | Tested in a clean folder on a Lapis |
 | Installer service start on a fresh device | Not tested |

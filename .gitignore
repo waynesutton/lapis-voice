@@ -15,6 +15,15 @@ voice-tasks.json
 *.log
 *.wav
 *.mp3
+*.pcm
+*.sock
+*.zip
+memory.md
+tool_id
+.lapis/
+.uploads/
+.outputs/
+tmp*/
 
 __pycache__/
 *.pyc

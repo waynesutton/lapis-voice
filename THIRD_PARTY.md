@@ -7,7 +7,7 @@ Included in this repository:
 | DM Sans | SIL Open Font License 1.1, `static/fonts/dm-sans-OFL.txt` |
 | VT323 | SIL Open Font License 1.1, `static/fonts/vt323-OFL.txt` |
 
-Both fonts are also embedded in `docs/index.html`.
+Both fonts are also embedded in `docs/index.html`. `provider_switch.py` includes VT323 as small bitmaps for the device screen.
 
 Downloaded by `install.py` and checked against a fixed SHA-256, not included here:
 

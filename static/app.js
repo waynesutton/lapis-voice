@@ -422,7 +422,7 @@ document.addEventListener('DOMContentLoaded', () => {
     el('stop').disabled = !!s.ending;
     text('stop',s.ending?'Stopping…':typed?(s.typed_job.sample?'Stop sample':'Stop answer'):'End call');
     text('wake', paused ? 'Resume wake' : 'Pause');
-    text('cloud', (saved && paused ? '“Hey Lapis” won’t work on the device until you tap Resume wake. Talk now still starts one call. ' : '') + 'Wake listening uses the Lapis microphone locally while the face is visible. Calls send audio to ' + provider + ' and use account credits.');
+    text('cloud', (saved && paused ? '“Hey Lapis” won’t work on the device until you tap Resume wake, or swipe up on its sensor and press. Talk now still starts one call. ' : '') + 'Wake listening uses the Lapis microphone locally while the face is visible. Calls send audio to ' + provider + ' and use account credits.');
     if (!state || JSON.stringify(state.poses) !== JSON.stringify(s.poses)) {
       window.VoiceFaces?.mount(el('looks'),(look,button)=>look==='doze' ? act(button,'doze') : act(button,'look',{look}));
     }

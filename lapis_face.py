@@ -3,6 +3,7 @@ import asyncio
 import voice
 from response_light import strip
 from expressions import Expression
+from provider_switch import Chooser, overlay
 import socket
 import struct
 
@@ -95,6 +96,8 @@ async def main():
     activity = Activity()
     expression = Expression()
     claim = None
+    chooser = Chooser(voice)
+    grant = None
     frame_flags, frame_sequence = FULL_FRAME, 0
     last, next_tick, busy = None, 0, None
     client, daemon = socket.socketpair(socket.AF_UNIX, socket.SOCK_SEQPACKET)
@@ -108,6 +111,8 @@ async def main():
             capabilities = await get_input() if get_input else 0
             if capabilities & 1:
                 frame_flags |= LEAVES_BACK
+            if capabilities & 2:
+                frame_flags |= TAKES_INPUT
             path = '/ai/pamir/Lapis1/Imu'
             imu = bus.get_proxy_object(SERVICE,path,await bus.introspect(SERVICE,path)).get_interface(SERVICE+'.Imu')
             motion = Motion(await imu.get_mount_matrix())
@@ -127,13 +132,15 @@ async def main():
                     return
                 if len(packet) != HEADER.size:
                     raise ValueError("Unexpected control packet size")
-                magic, version, kind, size, flags, window, generation, visibility, _, token, _, payload, reserved = HEADER.unpack(packet)
+                magic, version, kind, size, flags, window, generation, visibility, sequence, token, argument, payload, reserved = HEADER.unpack(packet)
                 if (magic, version, size, payload, reserved) != (b"LPFW", 1, HEADER.size, 0, 0):
                     raise ValueError("Unexpected control packet header")
 
                 identity = (window,generation,visibility,token)
                 if kind == VISIBILITY:
                     last = None
+                    chooser.close()  # A choice never survives leaving the screen.
+                    grant = identity if flags & 1 else None
                     voice.visibility(bool(flags & 1))
                     first_frame = identity if flags & 1 else None
                     await strip.hide()
@@ -142,9 +149,14 @@ async def main():
                     elif not flags & 1 and claim is not None:
                         await imu.call_release_sensor(claim)
                         claim = None
-                elif kind == PRESENTED and identity == first_frame:
-                    first_frame = None
-                    strip.presented(bus,window,generation,voice)
+                elif kind == PRESENTED and identity == grant:
+                    chooser.presented(sequence)
+                    if identity == first_frame:
+                        first_frame = None
+                        strip.presented(bus,window,generation,voice)
+                elif kind == INPUT and identity == grant:
+                    now = monotonic()
+                    chooser.input(flags, now, now - argument/1e9)
                 elif kind == CLOSING:
                     return
                 elif kind == REQUEST:
@@ -158,12 +170,18 @@ async def main():
                             busy = active
                             print('Working' if busy else 'Idle', flush=True)
                         state = expression.frame(t,motion,voice.phase,busy,voice.mouth,failed=bool(voice.error))
+                        view = chooser.view(t)
+                        state = (state[0], state[1]-chooser.raise_face(view), *state[2:])
+                        shown = (state, view)
                         # Periodically yield even if stationary to process visibility events.
-                        if state != last or t-start > .18:
+                        if shown != last or t-start > .18:
                             break
-                    last = state
+                    last = shown
                     pixels = draw(*state)
+                    if view:
+                        overlay(pixels, view)
                     frame_sequence += 1
+                    chooser.drawn(frame_sequence)
                     header = HEADER.pack(
                         b"LPFW", 1, CLIENT_FRAME, HEADER.size, frame_flags,
                         window, generation, visibility, frame_sequence, token,

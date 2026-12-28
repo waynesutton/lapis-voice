@@ -87,7 +87,7 @@
 <li><strong>Two or more.</strong> Keep your favorite under <strong>Use for calls</strong>. The others stay ready, and nothing is sent to them until you use them.</li>
 </ul>
 <h3>Changing settings later</h3>
-<p>You don't need your API key again with any provider. Leave the key field blank to keep the saved one, and enter a key only to replace it. Edits apply to your next call and don't pause “Hey Lapis.” Switching providers still does.</p>
+<p>You don't need your API key again with any provider. Leave the key field blank to keep the saved one, and enter a key only to replace it. Edits apply to your next call and don't pause “Hey Lapis.” Switching providers in Setup still does.</p>
 <h3>Suggested way to start</h3>
 <ol class="doc-list">
 <li>Add one key in <strong>Setup → Provider</strong> and choose a voice.</li>
@@ -98,7 +98,18 @@
 </ol>
 <p>If a call fails, Lapis doesn't switch providers by itself, because that would send your voice to another company and could cost money. Choose another one under <strong>Use for calls</strong> and try again.</p>
 <h3>Switching providers</h3>
-<p><strong>Setup → Provider</strong> lists saved connections. Choose a saved provider under Use for calls and confirm. Only one receives audio per call. Each provider uses its own search and tools. Switching pauses wake listening. Return to <strong>Voice</strong> to start a single call or resume wake listening. The app does not switch providers automatically if a call fails.</p>
+<p><strong>Setup → Provider</strong> lists saved connections. Choose a saved provider under Use for calls and confirm. Only one receives audio per call. Each provider uses its own search and tools. Switching here pauses wake listening. Return to <strong>Voice</strong> to start a single call or resume wake listening. The app does not switch providers automatically if a call fails.</p>
+<h3 id="device-switch">Switch on the device</h3>
+<p>You can also change the call provider on the Lapis itself, without the web app.</p>
+<ol class="doc-list">
+<li>Bring Lapis Voice to the front, with no call open.</li>
+<li><strong>Swipe left or right</strong> on the fingerprint sensor. The next provider's name appears.</li>
+<li><strong>Press the sensor down</strong>, or press □, to use the one shown. The face winks.</li>
+</ol>
+<p>To leave things as they are, do nothing. The name disappears after about four seconds. Swiping alone never switches.</p>
+<p>Only providers you've set up appear. Gemini Live Duplex 1 can be chosen only in Setup, because it listens the whole time a call is open.</p>
+<p>Switching this way leaves “Hey Lapis” on if it was on, so your next call goes straight to the new provider, with your saved notes if you turned them on. Switching in <strong>Setup</strong> still pauses it.</p>
+<p>The sensor works as a button here and doesn't check whose finger it is. Anyone who can reach your Lapis can switch.</p>
 <h3>ElevenLabs</h3>
 <p><a href="https://elevenlabs.io/app/developers/api-keys" target="_blank" rel="noopener noreferrer">Get an ElevenLabs API key ↗</a> with the required Agents permissions. Use a dedicated private agent with 16 kHz PCM input and output. Set a spending limit.</p>
 <p><strong>First time:</strong> enter your key and the ID of an existing agent to keep its voice and tools. Leave the ID blank to create a new private agent.</p>
@@ -124,7 +135,7 @@
 <li>Open <strong>Voice → Type to ask</strong>, choose <strong>Gemini Live 1</strong> under <strong>Answer with</strong> and ask something. Then try <strong>Gemini Live Duplex 1</strong>.</li>
 <li>For calls, choose either model under <strong>Use for calls</strong> and confirm. Then tap <strong>Talk now</strong>, or <strong>Resume wake</strong> for “Hey Lapis.”</li>
 </ol>
-<p><strong>Swap any time.</strong> Both models share one key, voice and settings, so you only change <strong>Use for calls</strong>. Type to ask doesn't change it. Switching pauses wake listening.</p>
+<p><strong>Swap any time.</strong> Both models share one key, voice and settings, so you only change <strong>Use for calls</strong>. Type to ask doesn't change it. Switching in Setup pauses wake listening.</p>
 <p><strong>Allow Google Search</strong> answers questions about current facts. You don't need Exa. <strong>Allow spoken task drafts</strong> saves requests to <strong>Tasks</strong>. Both start off and may cost extra. Compare voices in <a href="https://aistudio.google.com/live?model=gemini-live-1" target="_blank" rel="noopener noreferrer">Google AI Studio ↗</a> and check <a href="https://aistudio.google.com/docs/pricing" target="_blank" rel="noopener noreferrer">Gemini pricing ↗</a> before long calls.</p>
 <aside class="doc-note"><strong>Duplex 1 listens the whole time a call is open.</strong> It can pick up other people nearby, so tell them. Lapis has no confirmed echo cancellation, so Duplex may also hear its own voice and interrupt itself. If it does, use Bluetooth headphones or Live 1. Google says not to use Duplex for always-on apps. A Lapis call ends after five minutes at most.</aside>
 <a class="guide" href="#top">Back to top ↑</a></section>
@@ -147,8 +158,18 @@ Tell me the result. Don't open or print any keys, and don't change anything else
 <section aria-labelledby="calls"><h2 id="calls" tabindex="-1">Calls and wake listening</h2>
 <h3>Call controls</h3>
 <p><strong>Talk now</strong> starts one call without permanently enabling wake listening. <strong>End call</strong> stops the call and keeps the existing wake setting. <strong>Pause</strong> also stops local wake listening and stays in effect across service restarts. For immediate privacy, use the hardware microphone mute.</p>
-<p><strong>While paused, “Hey Lapis” does nothing on the device.</strong> It stays off, even after a restart, until you tap <strong>Resume wake</strong> in the web app. <strong>Talk now</strong> still starts one call. Switching providers also pauses wake listening.</p>
+<p><strong>While paused, “Hey Lapis” does nothing on the device.</strong> It stays off, even after a restart, until you tap <strong>Resume wake</strong> in the web app or turn it on with the sensor. <strong>Talk now</strong> still starts one call. Switching providers in Setup also pauses wake listening.</p>
 <p>“Bye,” “stop talking” and “stop listening” end a call. “Pause” ends the current conversation rather than saving it for later. A spoken command can be misheard. The web controls are independent of speech recognition.</p>
+<h3 id="device-wake">Turn “Hey Lapis” on or off on the device</h3>
+<p>You can turn “Hey Lapis” on or off without the web app.</p>
+<ol class="doc-list">
+<li>Bring Lapis Voice to the front, with no call open.</li>
+<li><strong>Swipe up</strong> on the fingerprint sensor. The screen shows whether “Hey Lapis” is on or off.</li>
+<li><strong>Press the sensor down</strong>, or press □, to change it.</li>
+</ol>
+<p>To leave it as it is, do nothing for about four seconds. Swiping alone never changes it. Your choice is saved, even after a restart.</p>
+<p>If the screen says <strong>Turn on Onboard mic in menu</strong>, your Lapis microphone is muted, and Lapis Voice won't unmute it for you. Go to the home screen, swipe right and turn on <strong>Onboard mic</strong>.</p>
+<p>While it's on, your Lapis listens for the phrase on the device itself. Audio goes to your provider only after a call starts. Anyone who can reach the sensor can turn it on or off.</p>
 <h3>Interrupting an answer</h3>
 <p><strong>With ElevenLabs, say “stop talking.”</strong> While Lapis is speaking, it listens on the device for a few phrases that end the call: “stop talking,” “stop it,” “be quiet” or “bye.” “Stop” by itself isn't one of them. ElevenLabs doesn't hear you until Lapis finishes, because the microphone would pick up Lapis's own voice.</p>
 <p><strong>OpenAI Live keeps listening while it speaks</strong>, so talking over it should interrupt the answer. This hasn't been tested in a spoken call. <strong>Gemini Live 1</strong> works like ElevenLabs: say “stop talking.” <strong>Gemini Live Duplex 1</strong> keeps listening, like OpenAI Live. <strong>End call</strong> in the app works with every provider.</p>
@@ -230,7 +251,7 @@ Tell me the result. Don't open or print any keys, and don't change anything else
 <h3>Agent says it isn't connected to Exa</h3>
 <p>Connecting Exa in ElevenLabs only saves the key. The agent also needs the <code>exa_search</code> tool, and its prompt must not say it can't search. Follow steps 3 to 5 of <strong>Set up Exa</strong>, then ask it a typed question. Start a new call afterwards, because a call already in progress keeps its old tools.</p>
 <h3>“Hey Lapis” does nothing</h3>
-<p>Check <strong>Voice</strong>. If it says wake listening is paused, tap <strong>Resume wake</strong>. Lapis Voice must also be on the device screen.</p>
+<p>Check <strong>Voice</strong>. If it says wake listening is paused, tap <strong>Resume wake</strong>, or swipe up on the sensor and press it. Lapis Voice must also be on the device screen.</p>
 <h3>Lapis doesn't know my name</h3>
 <p>Open <strong>Memory</strong>, write a note such as “Call me Sam,” turn on <strong>Let Lapis use these notes</strong> and save. Saving the note alone isn't enough. Then ask again, or start a new call.</p>
 <h3>Gemini rejects the key or keeps stopping</h3>

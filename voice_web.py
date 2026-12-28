@@ -26,6 +26,28 @@ def setting(**updates):
 
 class Invalid(Exception):pass
 
+def device_switch(v,provider):
+    """Select a saved provider from the device. Wake listening stays as it was."""
+    # Never wait here: the caller also draws the face, and a web edit can take seconds.
+    if not EDIT.acquire(blocking=False):raise Invalid('Busy. Try again')
+    try:
+        with v.control:
+            if v.active():raise Invalid('In a call')
+            if provider not in PROVIDERS or not v.configured(provider):raise Invalid('Not set up')
+            if provider!=selected():setting(provider=provider);v.error=''
+    finally:EDIT.release()
+
+def device_wake(v,on):
+    """Turn wake listening on or off from the device, saved like Pause and Resume wake."""
+    if not EDIT.acquire(blocking=False):raise Invalid('Busy. Try again')
+    try:
+        with v.control:
+            if v.active():raise Invalid('In a call')
+            if not on:return v.cancel(True)
+            if not v.configured(selected()):raise Invalid('Set up a provider first')
+            v.begin(False)
+    finally:EDIT.release()
+
 def field(obj,key,limit=512):
     val=obj.get(key,'')
     if not isinstance(val,str) or len(val)>limit or chr(0) in val:raise Invalid('Check the text and length.')

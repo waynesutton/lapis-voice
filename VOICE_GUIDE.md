@@ -77,7 +77,7 @@ You only need one provider. **For most people, we suggest Gemini Live 1**, for i
 
 ### Changing settings later
 
-You don't need your API key again with any provider. Leave the key field blank to keep the saved one, and enter a key only to replace it. Edits apply to your next call and don't pause “Hey Lapis.” Switching providers still does.
+You don't need your API key again with any provider. Leave the key field blank to keep the saved one, and enter a key only to replace it. Edits apply to your next call and don't pause “Hey Lapis.” Switching providers in Setup still does.
 
 ### Suggested way to start
 
@@ -91,7 +91,23 @@ If a call fails, Lapis doesn't switch providers by itself, because that would se
 
 ### Switching providers
 
-**Setup → Provider** lists saved connections. Choose a saved provider under Use for calls and confirm. Only one receives audio per call. Each provider uses its own search and tools. Switching pauses wake listening. Return to **Voice** to start a single call or resume wake listening. The app does not switch providers automatically if a call fails.
+**Setup → Provider** lists saved connections. Choose a saved provider under Use for calls and confirm. Only one receives audio per call. Each provider uses its own search and tools. Switching here pauses wake listening. Return to **Voice** to start a single call or resume wake listening. The app does not switch providers automatically if a call fails.
+
+### Switch on the device
+
+You can also change the call provider on the Lapis itself, without the web app.
+
+1. Bring Lapis Voice to the front, with no call open.
+2. **Swipe left or right** on the fingerprint sensor. The next provider's name appears.
+3. **Press the sensor down**, or press □, to use the one shown. The face winks.
+
+To leave things as they are, do nothing. The name disappears after about four seconds. Swiping alone never switches.
+
+Only providers you've set up appear. Gemini Live Duplex 1 can be chosen only in Setup, because it listens the whole time a call is open.
+
+Switching this way leaves “Hey Lapis” on if it was on, so your next call goes straight to the new provider, with your saved notes if you turned them on. Switching in **Setup** still pauses it.
+
+The sensor works as a button here and doesn't check whose finger it is. Anyone who can reach your Lapis can switch.
 
 ### ElevenLabs
 
@@ -129,7 +145,7 @@ Live 1 has been tried with a real key, including Google Search. Duplex 1 has ans
 3. Open **Voice → Type to ask**, choose **Gemini Live 1** under **Answer with** and ask something. Then try **Gemini Live Duplex 1**.
 4. For calls, choose either model under **Use for calls** and confirm. Then tap **Talk now**, or **Resume wake** for “Hey Lapis.”
 
-**Swap any time.** Both models share one key, voice and settings, so you only change **Use for calls**. Type to ask doesn't change it. Switching pauses wake listening.
+**Swap any time.** Both models share one key, voice and settings, so you only change **Use for calls**. Type to ask doesn't change it. Switching in Setup pauses wake listening.
 
 **Allow Google Search** answers questions about current facts. You don't need Exa. **Allow spoken task drafts** saves requests to **Tasks**. Both start off and may cost extra. Compare voices in [Google AI Studio](https://aistudio.google.com/live?model=gemini-live-1) and check [Gemini pricing](https://aistudio.google.com/docs/pricing) before long calls.
 
@@ -167,9 +183,23 @@ Tell me the result. Don't open or print any keys, and don't change anything else
 
 **Talk now** starts one call without permanently enabling wake listening. **End call** stops the call and keeps the existing wake setting. **Pause** also stops local wake listening and stays in effect across service restarts. For immediate privacy, use the hardware microphone mute.
 
-**While paused, “Hey Lapis” does nothing on the device.** It stays off, even after a restart, until you tap **Resume wake** in the web app. **Talk now** still starts one call. Switching providers also pauses wake listening.
+**While paused, “Hey Lapis” does nothing on the device.** It stays off, even after a restart, until you tap **Resume wake** in the web app or turn it on with the sensor. **Talk now** still starts one call. Switching providers in Setup also pauses wake listening.
 
 “Bye,” “stop talking” and “stop listening” end a call. “Pause” ends the current conversation rather than saving it for later. A spoken command can be misheard. The web controls are independent of speech recognition.
+
+### Turn “Hey Lapis” on or off on the device
+
+You can turn “Hey Lapis” on or off without the web app.
+
+1. Bring Lapis Voice to the front, with no call open.
+2. **Swipe up** on the fingerprint sensor. The screen shows whether “Hey Lapis” is on or off.
+3. **Press the sensor down**, or press □, to change it.
+
+To leave it as it is, do nothing for about four seconds. Swiping alone never changes it. Your choice is saved, even after a restart.
+
+If the screen says **Turn on Onboard mic in menu**, your Lapis microphone is muted, and Lapis Voice won't unmute it for you. Go to the home screen, swipe right and turn on **Onboard mic**.
+
+While it's on, your Lapis listens for the phrase on the device itself. Audio goes to your provider only after a call starts. Anyone who can reach the sensor can turn it on or off.
 
 ### Interrupting an answer
 
@@ -301,7 +331,7 @@ Connecting Exa in ElevenLabs only saves the key. The agent also needs the `exa_s
 
 ### “Hey Lapis” does nothing
 
-Check **Voice**. If it says wake listening is paused, tap **Resume wake**. Lapis Voice must also be on the device screen.
+Check **Voice**. If it says wake listening is paused, tap **Resume wake**, or swipe up on the sensor and press it. Lapis Voice must also be on the device screen.
 
 ### Lapis doesn't know my name
 
