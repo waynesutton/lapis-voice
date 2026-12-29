@@ -168,8 +168,12 @@ Tell me the result. Don't open or print any keys, and don't change anything else
 <li><strong>Press the sensor down</strong>, or press □, to change it.</li>
 </ol>
 <p>To leave it as it is, do nothing for about four seconds. Swiping alone never changes it. Your choice is saved, even after a restart.</p>
-<p>If the screen says <strong>Turn on Onboard mic in menu</strong>, your Lapis microphone is muted, and Lapis Voice won't unmute it for you. Go to the home screen, swipe right and turn on <strong>Onboard mic</strong>.</p>
+<p>If the screen shows a mute warning, see the next section.</p>
 <p>While it's on, your Lapis listens for the phrase on the device itself. Audio goes to your provider only after a call starts. Anyone who can reach the sensor can turn it on or off.</p>
+<h3 id="muted">When the mic or speaker is muted</h3>
+<p>“Hey Lapis” can't work while your Lapis mic or speaker is muted. If it's turned on, a warning such as <strong>Mic muted</strong> stays under the face until you fix it. <strong>Voice</strong> in the web app shows it too, and <strong>Talk now</strong> explains why a call can't start.</p>
+<p>Lapis Voice never unmutes anything for you. Go to the Lapis home screen and swipe right. Turn on <strong>Onboard mic</strong>, or turn up <strong>Speaker</strong>. The warning goes away within a few seconds of returning to Lapis Voice.</p>
+<p>There is no warning on the device while “Hey Lapis” is off.</p>
 <h3>Interrupting an answer</h3>
 <p><strong>With ElevenLabs, say “stop talking.”</strong> While Lapis is speaking, it listens on the device for a few phrases that end the call: “stop talking,” “stop it,” “be quiet” or “bye.” “Stop” by itself isn't one of them. ElevenLabs doesn't hear you until Lapis finishes, because the microphone would pick up Lapis's own voice.</p>
 <p><strong>OpenAI Live keeps listening while it speaks</strong>, so talking over it should interrupt the answer. This hasn't been tested in a spoken call. <strong>Gemini Live 1</strong> works like ElevenLabs: say “stop talking.” <strong>Gemini Live Duplex 1</strong> keeps listening, like OpenAI Live. <strong>End call</strong> in the app works with every provider.</p>
@@ -185,7 +189,8 @@ Tell me the result. Don't open or print any keys, and don't change anything else
 <section aria-labelledby="expressions"><h2 id="expressions" tabindex="-1">Face expressions</h2>
 <p>Open <strong>Voice → Faces</strong> while Lapis Voice is visible and no call is active. Tap <strong>Curious</strong>, <strong>Delighted</strong> or another expression and watch the physical Lapis screen. These cards are drawn from code. Hover or use keyboard focus in the controls to see a short animation. Tapping sends the preview to the device.</p>
 <div id="guide-faces" role="group" aria-label="Face expression samples"></div>
-<p>Most expressions last about four seconds. <strong>Sleep</strong> shows a yawn and slow breathing without turning off wake listening. Reading scans a line; Done nods and winks. Both are previews, not proof of account access or task completion. A face preview does not start a call.</p>
+<p>Most expressions last about four seconds. <strong>Sleep</strong> shows a yawn and slow breathing without turning off wake listening. Reading scans a line; Done nods and winks. As previews, neither is proof of account access or task completion. A face preview does not start a call.</p>
+<p><strong>While your agent works,</strong> the eyes move from left to right with the Reading face, and a sleeping face wakes up. This needs Lapis Voice on the device screen with no call open. Lapis Voice sees only that the agent is using the processor, never what it's doing, so the eyes can stop during a long quiet wait. <strong>Thinking</strong> is for calls.</p>
 <a class="guide" href="#top">Back to top ↑</a></section>
 <section aria-labelledby="memory"><h2 id="memory" tabindex="-1">Memory and privacy</h2>
 <h3>Local notes</h3>
@@ -251,7 +256,7 @@ Tell me the result. Don't open or print any keys, and don't change anything else
 <h3>Agent says it isn't connected to Exa</h3>
 <p>Connecting Exa in ElevenLabs only saves the key. The agent also needs the <code>exa_search</code> tool, and its prompt must not say it can't search. Follow steps 3 to 5 of <strong>Set up Exa</strong>, then ask it a typed question. Start a new call afterwards, because a call already in progress keeps its old tools.</p>
 <h3>“Hey Lapis” does nothing</h3>
-<p>Check <strong>Voice</strong>. If it says wake listening is paused, tap <strong>Resume wake</strong>, or swipe up on the sensor and press it. Lapis Voice must also be on the device screen.</p>
+<p>Check <strong>Voice</strong>. If it says wake listening is paused, tap <strong>Resume wake</strong>, or swipe up on the sensor and press it. If it says your mic or speaker is muted, fix that first. Lapis Voice must also be on the device screen.</p>
 <h3>Lapis doesn't know my name</h3>
 <p>Open <strong>Memory</strong>, write a note such as “Call me Sam,” turn on <strong>Let Lapis use these notes</strong> and save. Saving the note alone isn't enough. Then ask again, or start a new call.</p>
 <h3>Gemini rejects the key or keeps stopping</h3>

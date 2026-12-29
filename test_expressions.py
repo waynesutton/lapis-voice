@@ -80,7 +80,9 @@ class Expressions(unittest.TestCase):
             self.assertEqual(self.frame(t, 'speaking', mouth=level)[6], level)
             self.assertEqual(self.face.name, 'speaking')
         self.frame(5, busy=True)
-        self.assertEqual(self.face.name, 'thinking')
+        self.assertEqual(self.face.name, 'reading')  # The agent is working. Thinking is for calls.
+        xs = [self.frame(5+i/20, busy=True)[0] for i in range(1, 60)]
+        self.assertGreater(max(xs)-min(xs), 25)
         self.frame(6, failed=True)
         self.assertEqual(self.face.name, 'error')
         self.frame(9, failed=True)
@@ -88,7 +90,18 @@ class Expressions(unittest.TestCase):
 
     def test_doze_and_wake(self):
         self.frame()
-        self.assertEqual(self.frame(905, busy=True, failed=True), faces.doze(5))
+        self.assertEqual(self.frame(905, failed=True), faces.doze(5))
+        self.assertEqual(len(self.frame(905.1, busy=True)), 10)  # Work wakes it and keeps it awake.
+        self.frame(2500, busy=True)
+        self.assertEqual(self.face.name, 'reading')
+        self.assertEqual(len(self.frame(2500+899)), 10)
+        self.assertEqual(self.frame(2500+905), faces.doze(5))
+        with patch.object(faces, 'preview_at', 4100):  # A sleep preview still plays while the agent works.
+            self.assertEqual(self.frame(4003, busy=True), faces.doze(3))
+            self.assertEqual(len(self.frame(4007, busy=True)), 10)
+        self.face = faces.Expression()
+        self.frame()
+        self.assertEqual(self.frame(905), faces.doze(5))
         self.assertEqual(len(self.frame(906, 'listen')), 10)
         self.assertEqual(self.face.name, 'listening')
 

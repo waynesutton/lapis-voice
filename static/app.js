@@ -408,11 +408,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const provider = providers[s.provider];
     const paused = s.paused || !s.enabled;
     const typed = !!s.typed_job?.running && s.typed_job.speak;
+    const sound = saved && !paused && !s.active ? s.sound : null;  // [what is wrong, how to fix it]
     text('provider-name', provider);
-    text('phase', s.active ? (s.phase || 'In call') : !saved ? 'Not set up' : paused ? 'Paused' : s.visible ? 'Wake on' : 'Away');
-    el('phase').classList.toggle('ready', !!saved && s.visible && (!paused || s.active));
-    text('state', !saved ? 'Connect a voice provider' : !s.visible ? 'Open Lapis Voice on the device' : s.active ? (typed ? (s.typed_job.sample ? 'Playing a voice sample' : 'Answering your typed question') : 'Call in progress') : paused ? 'Wake listening is paused' : 'Say “Hey Lapis”');
-    text('status', s.ending ? 'Stopping…' : typed ? 'Playing on Lapis' : s.status);
+    text('phase', s.active ? (s.phase || 'In call') : !saved ? 'Not set up' : paused ? 'Paused' : sound ? 'Can’t listen' : s.visible ? 'Wake on' : 'Away');
+    el('phase').classList.toggle('ready', !!saved && s.visible && !sound && (!paused || s.active));
+    text('state', !saved ? 'Connect a voice provider' : !s.visible ? 'Open Lapis Voice on the device' : s.active ? (typed ? (s.typed_job.sample ? 'Playing a voice sample' : 'Answering your typed question') : 'Call in progress') : paused ? 'Wake listening is paused' : sound ? sound[0] : 'Say “Hey Lapis”');
+    text('status', s.ending ? 'Stopping…' : typed ? 'Playing on Lapis' : sound ? '' : s.status);
+    text('sound', sound ? '“Hey Lapis” won’t work until you fix this. ' + sound[1] : '');
     text('error', s.error);
     el('configure').hidden = saved;
     el('controls').hidden = !saved;
@@ -544,7 +546,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (action === 'login') { el('login').hidden = true; el('loading').hidden = false; }
       if (action === 'openai') { el('selection').value = payload.voice; el('search').checked = payload.search; }
       await refresh();
-      if (action==='preview_light' || action==='stop' || action==='pause') {
+      if (action==='preview_light' || action==='stop' || action==='pause' || action==='resume') {
         const delay=action==='preview_light'?3400:900;
         setTimeout(()=>{if (state && !saving && current===revision && !document.hidden) refresh();},delay);
       }

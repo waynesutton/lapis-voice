@@ -65,7 +65,8 @@ input, select {
 .row input { flex: 1 1 200px; min-width: 0; }
 input[aria-invalid="true"] { border-color: var(--error); }
 .problem { color: var(--error); }
-.problem:empty { display: none; }
+.problem:empty, .warning:empty { display: none; }
+.warning { padding: 12px; border-radius: 12px; background: var(--warn-bg); color: var(--ink); }
 
 button {
   min-height: 44px; font: inherit; font-weight: 700; color: var(--ink); background: transparent;

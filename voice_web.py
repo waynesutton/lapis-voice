@@ -24,7 +24,18 @@ def memory():return store.read(MEMORY)[:2000] if prefs().get('memory_enabled') i
 def setting(**updates):
     with EDIT:store.save(SETTINGS,{**prefs(),**updates})
 
+# What is wrong with the sound, and how to fix it. Lapis Voice never changes these settings itself.
+SOUND={'mic':('Your Lapis mic is muted','On the Lapis home screen, swipe right and turn on Onboard mic.'),
+       'speaker':('Your Lapis speaker is muted','On the Lapis home screen, swipe right and turn up Speaker.'),
+       'both':('Your Lapis mic and speaker are muted','On the Lapis home screen, swipe right, then turn on Onboard mic and turn up Speaker.'),
+       'source':('Your Lapis is using a different mic','On the Lapis home screen, swipe right and choose Onboard mic.')}
+
 class Invalid(Exception):pass
+
+def sound(v):
+    """The current sound problem in words, or nothing if there is none or it can't be read."""
+    try:return '. '.join(SOUND[v.sound_problem()])
+    except Exception:return ''
 
 def device_switch(v,provider):
     """Select a saved provider from the device. Wake listening stays as it was."""
@@ -63,6 +74,7 @@ def state(v):
     services=connectors.status()
     current=getattr(v,'current',None)
     return dict(provider=selected(),**saved,
+        sound=SOUND.get(getattr(v,'blocked','')) if v.enabled and v.visible else None,
         eleven_agent=v.profile['agent'][-4:] if v.profile else '',
         security=security.status(v.profile,op,gem),
         gemini_settings=dict(voice=gemini_voices.ident(gem.get('voice')),search=gem.get('search',False),drafts=gem.get('drafts',False),voices=gemini_voices.STARTERS,added=conf.get('gemini_added',[])),
@@ -146,7 +158,10 @@ def _action(v,data):
     if name in ('talk','resume'):
         if not v.configured():raise Invalid('Connect the selected provider in Setup.')
         if name=='talk' and not v.visible:raise Invalid('Open Lapis Voice on the device first.')
+        problem='' if v.active() else sound(v)
+        if name=='talk' and problem:raise Invalid('The call can’t start. '+problem)
         v.begin(name=='talk')
+        if problem:return '“Hey Lapis” is on, but it won’t work yet. '+problem
         return 'Call requested.' if name=='talk' else 'Wake listening enabled while Lapis Voice is visible.'
     if name=='quiet':
         seconds=field(data,'seconds',2)

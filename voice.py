@@ -8,6 +8,7 @@ visible=enabled=trigger=False
 phase='idle'
 mouth=0
 status='Waiting for setup'
+blocked=''  # Why wake listening can't work: a key of panel.SOUND, or nothing.
 error=''
 import voice_web as panel, voice_code as store, openai_live, gemini_live
 config=store.ELEVEN
@@ -157,16 +158,21 @@ def begin(manual):
         else:
             panel.setting(paused=False);enabled=True
 
-def ready():
-    global status
-    if not configured():status='Waiting for setup';return False
-    if not (enabled or once):status='Paused';return False
-    if not visible:status='Open Lapis Voice on the device';return False
+def sound_problem():
     props=subprocess.check_output(['busctl','get-property','ai.pamir.Lapis1','/ai/pamir/Lapis1/Audio','ai.pamir.Lapis1.Audio','MicMuted','Muted','ActiveSource','Volume'],text=True,timeout=2).splitlines()
-    if props[0]!='b false':status='Turn on Microphone in Audio';return False
-    if props[1]!='b false' or props[3]=='y 0':status='Unmute output and check volume';return False
-    if props[2]!='s "Builtin"':status='Select the built-in mic';return False
-    return True
+    mic=props[0]!='b false';speaker=props[1]!='b false' or props[3]=='y 0'
+    return 'both' if mic and speaker else 'mic' if mic else 'speaker' if speaker else 'source' if props[2]!='s "Builtin"' else ''
+
+def ready():
+    # Set once per check: the screen reads it at any moment, so it must never blink off.
+    global status,blocked
+    why='Waiting for setup' if not configured() else 'Paused' if not (enabled or once) else '' if visible else 'Open Lapis Voice on the device'
+    if why:status=why;blocked='';return False
+    try:problem=sound_problem()
+    except Exception:blocked='';raise
+    if problem:status=panel.SOUND[problem][0]+'.'
+    blocked=problem
+    return not problem
 
 class Deadlines:
     def __init__(self,quiet=20):

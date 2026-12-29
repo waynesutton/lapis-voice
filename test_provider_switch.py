@@ -6,7 +6,7 @@ import voice
 import provider_switch as ps, voice_web as web, lapis_face as face, expressions
 
 def rig(saved=ps.ORDER,selected='gemini',busy=False,enabled=True):
-    v=SimpleNamespace(control=threading.RLock(),enabled=enabled,status='Paused',error='old',active=lambda:v.busy,busy=busy,configured=lambda p:p in saved,panel=web)
+    v=SimpleNamespace(control=threading.RLock(),enabled=enabled,status='Paused',blocked='',error='old',active=lambda:v.busy,busy=busy,configured=lambda p:p in saved,panel=web)
     prefs={'provider':selected}
     return v,prefs,patch.multiple(web,prefs=lambda:prefs,setting=lambda **k:prefs.update(k))
 
@@ -56,15 +56,15 @@ class Switch(unittest.TestCase):
     def real(self,enabled,**kw):
         """The app's own begin and cancel, so pausing is saved exactly as it is from the web."""
         self.use(enabled=enabled,**kw);saved=self.v.configured
-        p=patch.multiple(voice,enabled=enabled,visible=True,trigger=False,once=False,current=None,status='Paused',configured=lambda p=None:saved(p or self.prefs['provider']));p.start();self.addCleanup(p.stop)
+        p=patch.multiple(voice,enabled=enabled,visible=True,trigger=False,once=False,current=None,status='Paused',blocked='',configured=lambda p=None:saved(p or self.prefs['provider']));p.start();self.addCleanup(p.stop)
         self.v=voice;self.c=ps.Chooser(voice)
     def test_wake_on_and_off(self):
         self.real(False);self.c.input(ps.UP,1);self.assertEqual(self.c.view(1),('Hey Lapis: Off','Press to turn on',False));self.assertFalse(voice.enabled)
         self.press();self.assertFalse(voice.enabled)                              # Not on screen yet.
         self.show();self.press();self.assertTrue(voice.enabled);self.assertEqual(self.prefs,{'provider':'gemini','paused':False});self.assertFalse(voice.active())
         self.assertEqual(self.c.view(1)[1],'Starting...')
-        for status,hint in (('Ready · say “Hey Lapis”','Say "Hey Lapis"'),('Turn on Microphone in Audio','Turn on Onboard mic in menu'),('Unmute output and check volume','Turn up the speaker first'),('Select the built-in mic','Choose the Onboard mic')):
-            voice.status=status;self.assertEqual(self.c.view(1)[1],hint)
+        voice.blocked='mic';self.assertEqual(self.c.view(1)[0],'Mic muted');voice.blocked=''
+        voice.status='Ready · say “Hey Lapis”';self.assertEqual(self.c.view(1)[1],'Say "Hey Lapis"')
         self.press();self.assertTrue(voice.enabled)                               # A second press does nothing.
         self.c.input(ps.UP,2);self.assertEqual(self.c.view(2)[1],'Press to turn off');self.show(2);self.press(2,ps.A_DOWN)
         self.assertFalse(voice.enabled);self.assertTrue(self.prefs['paused']);self.assertEqual(self.c.view(2)[:2],('Hey Lapis: Off','Not listening'))
@@ -75,6 +75,39 @@ class Switch(unittest.TestCase):
         self.c.input(ps.UP,1);self.show();self.c.input(ps.LEFT,1);self.assertEqual(self.c.choice,'openai');self.press();self.assertTrue(voice.enabled);self.assertEqual(self.prefs,{'provider':'gemini'})
         self.c.input(ps.UP,1);self.show();voice.trigger=True;self.press();self.assertTrue(voice.enabled)  # A call began.
         with self.assertRaises(web.Invalid):web.device_wake(voice,False)
+    def test_mute_warning_stays_until_fixed(self):
+        self.real(True)
+        for blocked,title in (('mic','Mic muted'),('speaker','Speaker muted'),('both','Muted'),('source','Check the mic')):
+            voice.blocked=blocked
+            for t in (1,60,9999):self.assertEqual(self.c.view(t)[0],title)
+        self.c.input(ps.LEFT,1);self.assertEqual(self.c.view(1)[0],'OpenAI Live');self.show();self.press()  # Controls still work.
+        self.assertEqual(self.c.view(1)[1],'Selected');self.assertEqual(self.c.view(9)[0],'Check the mic')
+        voice.blocked='';self.assertIsNone(self.c.view(10))
+        voice.blocked='mic';voice.enabled=False;self.assertIsNone(self.c.view(11))  # Only while wake is on.
+        voice.enabled=True;voice.trigger=True;self.assertIsNone(self.c.view(12))    # Never over a call.
+    def test_sound_problems(self):
+        self.real(True);good=['b false','b false','s "Builtin"','y 40'];cases={'':{},'mic':{0:'b true'},'speaker':{1:'b true'},'both':{0:'b true',3:'y 0'},'source':{2:'s "Bluetooth"'}}
+        for want,change in cases.items():
+            props=[change.get(i,x) for i,x in enumerate(good)]
+            with patch.object(voice.subprocess,'check_output',return_value='\n'.join(props)+'\n'),patch.object(voice,'begin') as begin:
+                self.assertIs(voice.ready(),not want);self.assertEqual(voice.blocked,want)
+                if not want:self.assertEqual(web.action(voice,dict(action='talk')),'Call requested.');continue
+                with self.assertRaisesRegex(web.Invalid,'can’t start.*swipe right'):web.action(voice,dict(action='talk'))
+                begin.assert_not_called();self.assertIn('won’t work yet',web.action(voice,dict(action='resume')));begin.assert_called_once_with(False)
+        def reading(*a,**k):self.assertEqual(voice.blocked,'mic');return 'b true\nb false\ns "Builtin"\ny 40\n'  # No blink while rechecking.
+        voice.blocked='mic'
+        with patch.object(voice.subprocess,'check_output',side_effect=reading):self.assertFalse(voice.ready())
+        with patch.object(voice.subprocess,'check_output',side_effect=OSError),patch.object(voice,'begin') as begin:
+            web.action(voice,dict(action='talk'));begin.assert_called_once_with(True)  # Unknown isn't a problem.
+        voice.enabled=False;voice.blocked='mic';self.assertFalse(voice.ready());self.assertEqual(voice.blocked,'')
+    def test_agent_activity(self):
+        with patch('builtins.print'):a=face.Activity()
+        cpu=[0]
+        def at(t,used=0):
+            cpu[0]+=used
+            with patch.object(a,'usage',return_value={'w':cpu[0]}):return a.busy(t)
+        at(0);self.assertFalse(at(1,50000));self.assertFalse(at(7));self.assertFalse(at(8,50000))  # Lone blips.
+        self.assertTrue(at(9,50000));self.assertTrue(at(18));self.assertTrue(at(18.7,50000));self.assertTrue(at(28));self.assertFalse(at(29))
     def test_wake_needs_a_provider_and_a_free_app(self):
         self.real(False,saved=());self.c.input(ps.UP,1);self.assertIn('Set up',self.c.view(1)[1]);self.assertIsNone(self.c.choice)
         with self.assertRaises(web.Invalid):web.device_wake(voice,True)
@@ -88,10 +121,10 @@ class Switch(unittest.TestCase):
         worker=threading.Thread(target=edit);worker.start();held.wait(5);start=time.monotonic();self.press();done.set();worker.join()
         self.assertLess(time.monotonic()-start,2);self.assertIn('Busy',self.c.view(1)[1]);self.assertEqual(self.prefs,{'provider':'gemini'})
     def test_text_fits_above_the_status_bar(self):
-        hints=('In use now','Press to use','Selected. Say "Hey Lapis"','Selected. Wake is paused','Add another in Setup','Not saved. Try again','Press to turn off','Set up a provider first','Not listening','Starting...',*ps.HEARING.values())
-        for name in (*ps.NAMES.values(),'No provider','Hey Lapis: On','Hey Lapis: Off'):
+        hints=('In use now','Press to use','Selected. Say "Hey Lapis"','Selected. Wake is paused','Add another in Setup','Not saved. Try again','Press to turn off','Set up a provider first','Not listening','Starting...','Selected',*(s[1] for s in ps.SOUND.values()))
+        for name in (*ps.NAMES.values(),'No provider','Hey Lapis: On','Hey Lapis: Off',*(s[0] for s in ps.SOUND.values())):
             for hint in hints:
-                pixels=bytearray(12000);ps.overlay(pixels,(name,hint,name not in ('Hey Lapis: On','Hey Lapis: Off')))
+                pixels=bytearray(12000);ps.overlay(pixels,(name,hint,name in ps.NAMES.values()))
                 self.assertEqual(len(pixels),12000);self.assertTrue(any(pixels));self.assertFalse(any(pixels[:138*50])+any(pixels[215*50:]))
                 self.assertFalse(any(pixels[y*50]|pixels[y*50+49] for y in range(240)))
     def test_window_protocol(self):

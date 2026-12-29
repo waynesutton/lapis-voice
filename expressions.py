@@ -76,7 +76,8 @@ class Expression:
         self.failed = failed
         if preview_at>self.seen_preview:
             self.seen_preview=preview_at;self.active_at=preview_at-IDLE_LIMIT
-        if phase!='idle' or cue[1]>t:self.active_at=t
+        # Work wakes the face and keeps it awake, but doesn't cut a sleep preview short.
+        if phase!='idle' or cue[1]>t or busy and t-self.seen_preview>6:self.active_at=t
         age=t-self.active_at-IDLE_LIMIT
         if age>=0:
             if self.last<self.active_at+IDLE_LIMIT:self.before_sleep=getattr(self,'previous',None)
@@ -97,7 +98,7 @@ class Expression:
                 if t < self.error_until:
                     name = 'error'
                 elif busy:
-                    name = 'thinking'
+                    name = 'reading'
         if name != self.name or end != self.cue_end:
             self.name, self.since, self.cue_end = name, t, end
             if name == 'listening' and phase == 'idle':

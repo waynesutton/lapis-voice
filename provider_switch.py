@@ -12,9 +12,11 @@ CANCELED = 256
 ORDER = ('gemini', 'openai', 'elevenlabs')  # Duplex 1 is chosen only in Setup.
 NAMES = {'gemini': 'Gemini Live', 'openai': 'OpenAI Live', 'elevenlabs': 'ElevenLabs'}
 WAKE = {'on': True, 'off': False}  # What a press will do, never "the opposite of now".
-# What the local listener reports once wake is on, in words that fit the screen.
-HEARING = {'Ready': 'Say "Hey Lapis"', 'Turn on Mic': 'Turn on Onboard mic in menu',
-           'Unmute': 'Turn up the speaker first', 'Select the': 'Choose the Onboard mic'}
+# Why "Hey Lapis" can't work, in words that fit the screen. Shown until it is fixed.
+SOUND = {'mic': ('Mic muted', 'Turn on Onboard mic in menu', False),
+         'speaker': ('Speaker muted', 'Turn up Speaker in menu', False),
+         'both': ('Muted', 'Turn on mic and speaker', False),
+         'source': ('Check the mic', 'Choose Onboard mic in menu', False)}
 WAIT, SAID, STALE, LIFT = 4, 2.4, 1.5, 40
 
 
@@ -43,12 +45,13 @@ class Chooser:
             self.close()
         if self.waking and not self.voice.enabled or self.choice in WAKE and WAKE[self.choice] == self.voice.enabled:
             self.close()  # Changed somewhere else, so what is shown is no longer true.
-        if self.waking:
-            return 'Hey Lapis: On', next((v for k, v in HEARING.items() if self.voice.status.startswith(k)), 'Starting...'), False
+        warning = SOUND.get(self.voice.blocked) if self.voice.enabled and not self.voice.active() else None
+        if self.waking and not warning:
+            return 'Hey Lapis: On', 'Say "Hey Lapis"' if self.voice.status.startswith('Ready') else 'Starting...', False
         if self.choice in WAKE:
             return ('Hey Lapis: Off', 'Press to turn on', False) if WAKE[self.choice] else ('Hey Lapis: On', 'Press to turn off', False)
         if not self.choice:
-            return self.note
+            return self.note or warning
         return NAMES[self.choice], 'In use now' if self.choice == self.voice.panel.selected() else 'Press to use', True
 
     def drawn(self, sequence):
@@ -104,9 +107,11 @@ class Chooser:
             return self.say('Hey Lapis', str(error), t)
         except Exception:
             return self.say('Hey Lapis', 'Not saved. Try again', t)
-        self.say('Hey Lapis: Off', 'Not listening', t)
         if on:  # The listener reports within a second whether it can hear.
+            self.close()
             self.waking, self.until = True, t + WAIT
+        else:
+            self.say('Hey Lapis: Off', 'Not listening', t)
         expressions.feel('listening' if on else 'calm', SAID)
 
     def confirm(self, t):
@@ -119,7 +124,7 @@ class Chooser:
             return self.say(NAMES[choice], str(error), t)
         except Exception:
             return self.say(NAMES[choice], 'Not saved. Try again', t)
-        self.say(NAMES[choice], 'Selected. Say "Hey Lapis"' if self.voice.enabled else 'Selected. Wake is paused', t)
+        self.say(NAMES[choice], 'Selected. Wake is paused' if not self.voice.enabled else 'Selected' if self.voice.blocked else 'Selected. Say "Hey Lapis"', t)
         expressions.feel('done', SAID)
 
     def raise_face(self, shown):

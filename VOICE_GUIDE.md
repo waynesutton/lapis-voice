@@ -197,9 +197,17 @@ You can turn “Hey Lapis” on or off without the web app.
 
 To leave it as it is, do nothing for about four seconds. Swiping alone never changes it. Your choice is saved, even after a restart.
 
-If the screen says **Turn on Onboard mic in menu**, your Lapis microphone is muted, and Lapis Voice won't unmute it for you. Go to the home screen, swipe right and turn on **Onboard mic**.
+If the screen shows a mute warning, see the next section.
 
 While it's on, your Lapis listens for the phrase on the device itself. Audio goes to your provider only after a call starts. Anyone who can reach the sensor can turn it on or off.
+
+### When the mic or speaker is muted
+
+“Hey Lapis” can't work while your Lapis mic or speaker is muted. If it's turned on, a warning such as **Mic muted** stays under the face until you fix it. **Voice** in the web app shows it too, and **Talk now** explains why a call can't start.
+
+Lapis Voice never unmutes anything for you. Go to the Lapis home screen and swipe right. Turn on **Onboard mic**, or turn up **Speaker**. The warning goes away within a few seconds of returning to Lapis Voice.
+
+There is no warning on the device while “Hey Lapis” is off.
 
 ### Interrupting an answer
 
@@ -225,7 +233,9 @@ Choose amber, blue, mint, violet or warm white and set the brightness from 10% t
 
 Open **Voice → Faces** while Lapis Voice is visible and no call is active. Tap **Curious**, **Delighted** or another expression and watch the physical Lapis screen. These cards are drawn from code. Hover or use keyboard focus in the controls to see a short animation. Tapping sends the preview to the device.
 
-Most expressions last about four seconds. **Sleep** shows a yawn and slow breathing without turning off wake listening. Reading scans a line; Done nods and winks. Both are previews, not proof of account access or task completion. A face preview does not start a call.
+Most expressions last about four seconds. **Sleep** shows a yawn and slow breathing without turning off wake listening. Reading scans a line; Done nods and winks. As previews, neither is proof of account access or task completion. A face preview does not start a call.
+
+**While your agent works,** the eyes move from left to right with the Reading face, and a sleeping face wakes up. This needs Lapis Voice on the device screen with no call open. Lapis Voice sees only that the agent is using the processor, never what it's doing, so the eyes can stop during a long quiet wait. **Thinking** is for calls.
 
 ## Memory and privacy
 
@@ -331,7 +341,7 @@ Connecting Exa in ElevenLabs only saves the key. The agent also needs the `exa_s
 
 ### “Hey Lapis” does nothing
 
-Check **Voice**. If it says wake listening is paused, tap **Resume wake**, or swipe up on the sensor and press it. Lapis Voice must also be on the device screen.
+Check **Voice**. If it says wake listening is paused, tap **Resume wake**, or swipe up on the sensor and press it. If it says your mic or speaker is muted, fix that first. Lapis Voice must also be on the device screen.
 
 ### Lapis doesn't know my name
 

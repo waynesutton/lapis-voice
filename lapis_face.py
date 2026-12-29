@@ -30,21 +30,29 @@ class Activity:
         self.own = Path(Path('/proc/self/cgroup').read_text().strip()).name
         self.last = None
         self.until = self.check = 0
+        self.hit = float('-inf')
         print('Screen worker:', self.own, flush=True)
+
+    def usage(self):
+        usage = {}
+        for p in Path('/sys/fs/cgroup/system.slice').glob('lapis-worker-*.service'):
+            if p.name == self.own:
+                continue
+            try:
+                usage[p.name] = int((p/'cpu.stat').read_text().split()[1])
+            except (OSError, ValueError, IndexError):
+                continue
+        return usage
 
     def busy(self, t):
         if t >= self.check:
             self.check = t + .65
-            usage = {}
-            for p in Path('/sys/fs/cgroup/system.slice').glob('lapis-worker-*.service'):
-                if p.name == self.own:
-                    continue
-                try:
-                    usage[p.name] = int((p/'cpu.stat').read_text().split()[1])
-                except (OSError, ValueError, IndexError):
-                    continue
+            usage = self.usage()
             if self.last is not None and any(v-self.last.get(k,0)>12000 for k,v in usage.items()):
-                self.until = t + 4
+                # One brief blip isn't work. Once working, hold through short pauses.
+                if t - self.hit < 5 or t < self.until:
+                    self.until = t + 10
+                self.hit = t
             self.last = usage
         return t < self.until
 
@@ -165,7 +173,8 @@ async def main():
                         await asyncio.sleep(max(0,next_tick-monotonic()))
                         t = monotonic()
                         next_tick = t + .05
-                        active = voice.phase=="think" or (voice.phase=="idle" and activity.busy(t))
+                        working = activity.busy(t)
+                        active = voice.phase=="think" or (voice.phase=="idle" and working)
                         if busy != active:
                             busy = active
                             print('Working' if busy else 'Idle', flush=True)
